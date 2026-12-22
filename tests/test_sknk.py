@@ -333,3 +333,45 @@ def test_edit_discovery_non_destructive_add_replace_and_remove_artifacts():
     sknk_cli.cmd_edit_discovery(ns_rm)
     assert seen_bodies[-1]["remove_artifact_urls"] == ["https://zenodo.org/records/14012345"]
 
+
+def test_pending_runner_terminal_and_omitted_tree_slug_autoroute():
+    polls = 0
+
+    def fetch_pending() -> dict[str, object]:
+        nonlocal polls
+        polls += 1
+        return {"job": {"job_id": "job_pr", "status": "pending_runner"}}
+
+    res = sknk.poll_eval_job(fetch_pending, timeout=30.0, interval=1.0, sleep_fn=lambda _: None)
+    assert polls == 1 and res["job"]["status"] == "pending_runner"
+
+    seen: list[dict[str, object]] = []
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        seen.append(json.loads(req.content.decode("utf-8")))
+        return httpx.Response(201, json={"ok": True})
+
+    http = _mock_client(handler)
+    sknk_mcp.call_skunkworks_tool(
+        "skunkworks_log_run",
+        {"node_id": "m_claim_1", "title": "Lean 4 verification run"},
+        base_url="https://sknk.ai",
+        http_client=http,
+    )
+    assert "tree_slug" not in seen[-1]
+    sknk_mcp.call_skunkworks_tool(
+        "skunkworks_add_note",
+        {"node_id": "m_claim_1", "body": "Proof tactic note"},
+        base_url="https://sknk.ai",
+        http_client=http,
+    )
+    assert "tree_slug" not in seen[-1]
+    sknk_mcp.call_skunkworks_tool(
+        "skunkworks_submit_audit",
+        {"node_id": "m_claim_1", "verdict": "replicate", "summary": "Lean 4 verified cleanly across all lemmas."},
+        base_url="https://sknk.ai",
+        http_client=http,
+    )
+    assert "tree_slug" not in seen[-1]
+
+

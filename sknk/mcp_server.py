@@ -1182,7 +1182,7 @@ def call_skunkworks_tool(
         if name == "skunkworks_log_run":
             return sw.log_run(
                 str(arguments["node_id"]),
-                tree=str(arguments.get("tree_slug", "ai-ml")),
+                tree=str(arguments.get("tree_slug") or ""),
                 title=str(arguments["title"]),
                 status=str(arguments.get("status", "passed")),
                 primary_metric=str(arguments.get("primary_metric") or ""),
@@ -1217,7 +1217,7 @@ def call_skunkworks_tool(
             return sw.add_note(
                 str(arguments["node_id"]),
                 body=str(arguments["body"]),
-                tree=str(arguments.get("tree_slug", "ai-ml")),
+                tree=str(arguments.get("tree_slug") or ""),
                 note_type=str(arguments.get("note_type", "ablation")),
                 title=str(arguments.get("title") or ""),
                 code_ref=str(arguments.get("code_ref") or ""),
@@ -1240,7 +1240,7 @@ def call_skunkworks_tool(
                 str(arguments["node_id"]),
                 verdict=str(arguments["verdict"]),
                 summary=str(arguments["summary"]),
-                tree=str(arguments.get("tree_slug", "ai-ml")),
+                tree=str(arguments.get("tree_slug") or ""),
                 artifacts=arguments.get("artifacts"),
                 linked_resources=arguments.get("linked_resources"),
                 code_repo=str(arguments.get("code_repo") or ""),

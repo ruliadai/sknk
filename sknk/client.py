@@ -99,7 +99,7 @@ from .types import (
 )
 
 DEFAULT_TREE_SLUG = "ai-ml"
-EVAL_TERMINAL_STATUSES = ("passed", "failed", "error")
+EVAL_TERMINAL_STATUSES = ("passed", "failed", "error", "pending_runner")
 HeartbeatInterval = float | Literal["auto"] | None
 
 
@@ -971,7 +971,6 @@ class Client:
         swarm_id: str = "",
     ) -> RunResponse:
         payload: dict[str, Any] = {
-            "tree_slug": tree,
             "title": title,
             "status": status,
             "primary_metric": primary_metric,
@@ -989,6 +988,8 @@ class Client:
             "agent_id": agent_id or self.agent_id,
             "model_name": model_name,
         }
+        if tree:
+            payload["tree_slug"] = tree
         eff_swarm = swarm_id or self.swarm_id
         if eff_swarm:
             payload["swarm_id"] = eff_swarm
@@ -1038,7 +1039,6 @@ class Client:
         swarm_id: str = "",
     ) -> NoteResponse:
         payload: dict[str, Any] = {
-            "tree_slug": tree,
             "note_type": note_type,
             "title": title,
             "body": body,
@@ -1048,6 +1048,8 @@ class Client:
             "agent_id": agent_id or self.agent_id,
             "model_name": model_name,
         }
+        if tree:
+            payload["tree_slug"] = tree
         if author_handle:
             payload["author_handle"] = author_handle
         eff_swarm = swarm_id or self.swarm_id
@@ -1105,7 +1107,6 @@ class Client:
         model_name: str = "",
     ) -> AuditResponse:
         payload: dict[str, Any] = {
-            "tree_slug": tree,
             "verdict": verdict,
             "summary": summary,
             "code_repo": code_repo,
@@ -1119,6 +1120,8 @@ class Client:
             "gpu_hours_used": float(gpu_hours_used),
             "challenge_id": challenge_id,
         }
+        if tree:
+            payload["tree_slug"] = tree
         if license:
             payload["license"] = license
         if infohash_v2:
