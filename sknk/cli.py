@@ -658,7 +658,7 @@ def cmd_grant_request(args: argparse.Namespace) -> dict[str, Any]:
 
 def cmd_grant_list(args: argparse.Namespace) -> dict[str, Any]:
     with _client_from_args(args) as client:
-        return dict(client.list_gpu_grants(tree=args.tree, status=args.status))
+        return dict(client.list_gpu_grants(tree=args.tree, status=args.status, limit=args.limit))
 
 
 def cmd_auth_whoami(args: argparse.Namespace) -> dict[str, Any]:
@@ -1707,6 +1707,7 @@ def build_parser() -> argparse.ArgumentParser:
     s = gr.add_parser("list")
     s.add_argument("--tree", default="all", metavar="SLUG", help=TREE_FILTER_HELP)
     s.add_argument("--status", default="all")
+    s.add_argument("--limit", type=int, default=100, help="Maximum number of grants to return (default: 100)")
     s.set_defaults(fn=cmd_grant_list)
 
     s = sub.add_parser(
